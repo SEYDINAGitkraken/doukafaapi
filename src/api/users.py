@@ -2,8 +2,8 @@ from flask import request, jsonify, url_for, abort
 from src import db
 from src.api import bp
 from src.api.errors import bad_request
-from src.api.auth import token_auth, basic_auth
-from flask_jwt_extended import jwt_required, get_jwt_identity
+from src.api.auth import token_auth
+from src.upload import InvalidUpload
 
 from src.models import User, UserRoles
 
@@ -47,7 +47,6 @@ def update_user(id):
 # @token_auth.login_required
 def get_user(id):
     user = User.query.get(id)
-    print(user)
     if user is None:
         return bad_request("User doesn't in database!")
     return jsonify(user.to_dict())
@@ -76,17 +75,21 @@ def get_users():
 @bp.route('/users/profile', methods = ['POST', 'GET'])
 @token_auth.login_required
 def profile():
-    user_token = basic_auth.current_user()    
+    user_token = token_auth.current_user()
     user = User.query.get_or_404(user_token.id)
     if request.method == 'GET':
         return jsonify(user.to_dict())
     if request.method == 'POST':
-        # print(request.get_json())
-        data = request.get_json() or {}
-        if 'image' in data:
-            user.upload(data['image'])
+        data = request.get_json() if request.is_json else request.form.to_dict()
+        data = data or {}
+        image = request.files.get('image')
+        if image is not None:
+            try:
+                user.upload(image)
+            except InvalidUpload as error:
+                return bad_request(str(error))
+        elif 'image' in data:
+            return bad_request('Image data must be uploaded as a file')
         user.from_dict(data, new_user=False)
-        # db.session.commit()
-        # user_up = user.to_dict()
-        # user_up['message'] = "User is updated with successfull"
-        return jsonify({'user_up':''})
+        db.session.commit()
+        return jsonify(user.to_dict())
