@@ -28,7 +28,7 @@ def create_user():
     return response
 
 @bp.route('/users/<int:id>', methods = ['PUT'])
-# @token_auth.login_required
+@token_auth.login_required
 def update_user(id):
     if token_auth.current_user().id != id:
         abort(403)
@@ -44,7 +44,7 @@ def update_user(id):
 
 # get one user 
 @bp.route('/users/<int:id>', methods = ['GET'])
-# @token_auth.login_required
+@token_auth.login_required
 def get_user(id):
     user = User.query.get(id)
     print(user)
@@ -54,6 +54,7 @@ def get_user(id):
 
 # deleted user 
 @bp.route('/users/<int:id>', methods = ['DELETE'])
+@token_auth.login_required
 def delete_user(id):
     user = User.query.get(id) 
     if user is None:
@@ -66,6 +67,7 @@ def delete_user(id):
 
 # get all users 
 @bp.route('/users', methods=['GET'])
+@token_auth.login_required
 def get_users():
     page = request.args.get('page', 1, type=int)
     per_page = min(request.args.get('per_page', 10, type=int), 100)

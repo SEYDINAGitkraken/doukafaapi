@@ -1,6 +1,6 @@
 #!/bin/sh
 export FLASK_APP=./cashman/index.py
-pipenv run flask --debug run -h 0.0.0.0
+pipenv run flask run -h 0.0.0.0
 
 # get expenses
 curl http://localhost:5000/expenses
