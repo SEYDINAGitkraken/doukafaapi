@@ -42,10 +42,9 @@ class User(db.Model, UserMixin, PaginatedAPIMixin):
         return self.username 
 
     def upload(self, file):
-        fileneme = upload_file(file,'users')
-        if filename is False:
-            return False
+        filename = upload_file(file, 'users')
         self.image = filename
+        return filename
 
     def get_token(self, expires_in=3600):
         now = datetime.utcnow()
@@ -57,7 +56,7 @@ class User(db.Model, UserMixin, PaginatedAPIMixin):
         return self.token
 
     def revoke_token(self):
-        self.token_expiration = datetime.utcnow() - timedelta(seconds - 1)
+        self.token_expiration = datetime.utcnow() - timedelta(seconds=1)
     
     @staticmethod
     def check_token(token):
@@ -72,8 +71,8 @@ class User(db.Model, UserMixin, PaginatedAPIMixin):
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
     
-    def get_followers(id):
-        pass
+    def get_followers(self):
+        raise NotImplementedError('Follower retrieval is not implemented')
 
     def to_dict(self, include_email=False):
         role = self.roles.filter(UserRoles.c.user_id == self.id)
@@ -129,4 +128,3 @@ class Role(db.Model):
 
 
     
-
