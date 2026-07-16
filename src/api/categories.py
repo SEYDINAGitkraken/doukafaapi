@@ -7,6 +7,7 @@ from src.api.auth import token_auth, basic_auth
 from src.models import User, Category
 
 @bp.route('/categories', methods = ['POST'])
+@token_auth.login_required
 def created_category():
     data = request.get_json() or {}
     c = Category()
@@ -28,6 +29,7 @@ def get_categories():
     return jsonify(data),201
 
 @bp.route('/categories/<int:id>', methods = ['PUT'])
+@token_auth.login_required
 def update_category(id):
     data = request.get_json() or {}
     c = Category.query.get_or_404(id)
@@ -49,6 +51,7 @@ def get_category(id):
     return jsonify(c.to_dict()), 201
 
 @bp.route('/categories/<int:id>', methods = ['DELETE'])
+@token_auth.login_required
 def delete_category(id):
     c = Category.query.get(id) 
     if c is None:

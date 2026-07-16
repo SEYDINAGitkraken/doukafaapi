@@ -7,6 +7,7 @@ from src.models import User, Plat
 
 
 @bp.route('/plats', methods=['POST'])
+@token_auth.login_required
 def created_plat():
     data = request.get_json() or {}
     p = Plat()
@@ -28,6 +29,7 @@ def get_plats():
     return jsonify(data),201
 
 @bp.route('/plats/<int:id>', methods = ['PUT'])
+@token_auth.login_required
 def update_plat(id):
     p = Plat.query.get_or_404(id)
     data = request.get_json() or {} 
@@ -48,6 +50,7 @@ def get_plat(id):
     return jsonify(p.to_dict()), 201
 
 @bp.route('/plats/<int:id>', methods = ['DELETE'])
+@token_auth.login_required
 def delete_plat(id):
     p = Plat.query.get(id) 
     if p is None:

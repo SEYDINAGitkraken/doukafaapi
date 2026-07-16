@@ -6,7 +6,6 @@ from flask_login import LoginManager
 
 app = Flask(__name__)
 app.config.from_object(Config)
-app.secret_key = b'_5#y2L"F4Q8z\n\xec]/'
 
 login = LoginManager(app)
 db = SQLAlchemy(app)
